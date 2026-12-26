@@ -8,6 +8,7 @@ app="$stage/Luma.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 plutil -lint Info.plist
 cp Info.plist "$app/Contents/"
+cp LICENSE "$app/Contents/Resources/LICENSE"
 swiftc -swift-version 5 Sources/Artwork.swift Tools/main.swift -o "$stage/art"
 "$stage/art" "$app/Contents/Resources/Luma.icns"
 swiftc -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -O -whole-module-optimization Sources/[A-Za-z]*.swift -o "$app/Contents/MacOS/Luma"
@@ -17,7 +18,7 @@ if [[ -d Luma.app ]]; then
     # Never write through a mapped executable.
     tmp=$(mktemp -d "$PWD/.Luma-stage.XXXXXXXX")
     COPYFILE_DISABLE=1 ditto --norsrc --noextattr "$app" "$tmp/Luma.app"
-    for file in MacOS/Luma Info.plist Resources/Luma.icns _CodeSignature/CodeResources; do
+    for file in MacOS/Luma Info.plist Resources/Luma.icns Resources/LICENSE _CodeSignature/CodeResources; do
         mv "$tmp/Luma.app/Contents/$file" "Luma.app/Contents/$file"
     done
     rmdir "$tmp"/Luma.app/Contents/{MacOS,Resources,_CodeSignature} "$tmp/Luma.app/Contents" "$tmp/Luma.app" "$tmp"
